@@ -210,6 +210,24 @@ body{background:transparent !important;background-image:none !important}
 .bosh-yoq{color:#fff}
 .pastki{background:linear-gradient(135deg,#f6dc8c,#d4a537);color:#0b3d28;box-shadow:0 10px 28px rgba(0,0,0,.45)}
 @media (prefers-reduced-motion: reduce){.q-fonar,.q-yulduz{animation:none !important}}
+/* ===== Muammo bo'yicha tavsiya ===== */
+.muammo{margin:6px 12px 12px;padding:14px;border-radius:20px;background:linear-gradient(145deg,rgba(246,220,140,.22),rgba(255,255,255,.06));
+  box-shadow:inset 0 0 0 1px rgba(246,220,140,.5),0 10px 26px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff}
+.m-sar{font-size:15.5px;margin-bottom:10px}
+.m-sar b{color:#f6dc8c}
+.m-qator{display:flex;gap:8px}
+.m-qator input{flex:1;height:46px;border-radius:13px;border:0;padding:0 14px;font-size:15px;outline:none;background:#fff;color:#141c18}
+.m-qator button{width:50px;height:46px;border-radius:13px;background:linear-gradient(135deg,#f6dc8c,#d4a537);color:#0b3d28;font-size:20px;font-weight:800}
+.m-chiplar{display:flex;gap:7px;overflow-x:auto;margin-top:10px;scrollbar-width:none;padding-bottom:2px}
+.m-chiplar::-webkit-scrollbar{display:none}
+.m-chip{flex:none;padding:7px 12px;border-radius:999px;font-size:13.5px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(246,220,140,.35);white-space:nowrap}
+.m-chip.faol{background:#fff;color:#0b3d28;border-color:#fff;font-weight:700}
+.sabab{font-size:12px;line-height:1.35;color:#0b6b3f;background:#eef8f1;border-radius:9px;padding:6px 8px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tavsiya-bosh{margin:0 12px 10px;padding:12px 14px;border-radius:16px;background:rgba(3,38,20,.6);color:#fff;font-size:13.5px;
+  box-shadow:inset 0 0 0 1px rgba(246,220,140,.35);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.tavsiya-bosh button{flex:none;color:#f6dc8c;font-weight:700;font-size:13.5px}
+.ogoh-kichik{margin:12px 12px 0;font-size:12.5px;color:rgba(255,255,255,.8);text-align:center}
 @media (prefers-reduced-motion: reduce){.mk,.mk .rasm:before,.mk .rasm:after,.bosh:after,.yulduz{animation:none !important;transition:none !important}.mk{opacity:1;--ty:0px}}
 </style>
 </head>
@@ -228,6 +246,11 @@ body{background:transparent !important;background-image:none !important}
     <input id="qidir" type="search" autocomplete="off">
   </div>
   <div class="chiplar" id="chiplar"></div>
+</div>
+<div class="muammo">
+  <div class="m-sar">🩺 <b id="mSar"></b></div>
+  <div class="m-qator"><input id="muammo" type="search" autocomplete="off"><button id="mTop">➜</button></div>
+  <div class="m-chiplar" id="mChip"></div>
 </div>
 <div class="sarlavha"><span id="sarlavha"></span><small id="soni"></small></div>
 <div id="tor"><div class="tor">
@@ -368,7 +391,74 @@ function tugmaHtml(m){
   return n ? `<div class="stepper"><button data-a="-" data-id="${m.id}">−</button><span>${n}</span><button data-a="+" data-id="${m.id}">+</button></div>`
            : `<button class="qosh" data-a="+" data-id="${m.id}">${S.qosh}</button>`;
 }
+/* ===== Muammo -> mahsulot tavsiyasi ===== */
+const MUAMMOLAR = [
+  {uz:"🤧 Yo'tal, shamollash", ru:"🤧 Кашель, простуда", k:["yo'tal","yotal","balg'am","balgam","tomoq","shamoll","angina","кашл","мокрот","горл","простуд"]},
+  {uz:"😮‍💨 Charchoq, holsizlik", ru:"😮‍💨 Усталость", k:["charchoq","charcha","holsiz","quvvat","energiya","darmon","устал","слабост","энерг"]},
+  {uz:"🛡 Immunitet", ru:"🛡 Иммунитет", k:["immunitet","иммунитет","antioksidant"]},
+  {uz:"🩸 Qand, diabet", ru:"🩸 Сахар, диабет", k:["diabet","qandli","qand miqdor","диабет","сахарн","сахара в крови"]},
+  {uz:"🫀 Qon bosimi", ru:"🫀 Давление", k:["bosim","gipertoniya","давлен","гиперто"]},
+  {uz:"❤️ Yurak, qon tomir", ru:"❤️ Сердце, сосуды", k:["yurak","qon aylan","qon suyult","qon tomir","ateroskleroz","сердц","кровообр","разжиж","сосуд"]},
+  {uz:"😌 Asab, uyqusizlik", ru:"😌 Нервы, бессонница", k:["asab","stress","uyqu","tinchlan","kayfiyat","нерв","бессон","успока","настроен"]},
+  {uz:"🟤 Jigar, o't qopi", ru:"🟤 Печень", k:["jigar","o't qopi","печен","желч"]},
+  {uz:"🫘 Buyrak, siydik", ru:"🫘 Почки", k:["buyrak","siydik","почк","мочев"]},
+  {uz:"🌾 Qabziyat, hazm", ru:"🌾 Запор, пищеварение", k:["qabziyat","ich qotish","hazm","ichak","ishtaha","запор","пищевар","кишеч","аппетит"]},
+  {uz:"🩸 Kamqonlik", ru:"🩸 Анемия", k:["kamqon","temir","qon hosil","анеми","желез","кроветвор"]},
+  {uz:"💅 Teri, soch, tirnoq", ru:"💅 Кожа, волосы, ногти", k:["teri","soch","tirnoq","кож","волос","ногт"]},
+  {uz:"🦴 Bo'g'im, suyak", ru:"🦴 Суставы, кости", k:["bo'g'im","bogim","suyak","сустав","кост"]},
+  {uz:"💪 Erkaklar salomatligi", ru:"💪 Мужское здоровье", k:["erkak","potensiya","prostata","quvvat choy","мужск","потенц","простат"]},
+  {uz:"⚖️ Ozish", ru:"⚖️ Похудение", k:["vazn","ozish","ortiqcha","вес","похуд","детокс","detoks"]}
+];
+let mq = "", mFaol = -1;
+const normal = s => String(s||"").toLowerCase().replace(/[‘’ʻʼ`´]/g,"'").replace(/ё/g,"е");
+function tavsiyaQil(matn){
+  const q = normal(matn);
+  const BEKOR_SOZ = ["bor","mening","menda","kerak","uchun","juda","qattiq","ham","yoki","bilan","baland","past","doim","tez",
+                     "у","меня","есть","очень","для","как","что","ребенка","ребёнка","bola","bolam","bolada"];
+  let terms = q.split(/[^a-z0-9'а-яўқғҳ]+/).filter(w => w.replace(/'/g,"").length >= 4 && !BEKOR_SOZ.includes(w))
+    .map(w => w.length > 6 ? w.slice(0, w.length - 2) : w);       // oddiy "o'zak": qo'shimchalarni kesamiz
+  MUAMMOLAR.forEach(g => { if (g.k.some(k => q.includes(k) || terms.some(t => k.startsWith(t) || t.startsWith(k.slice(0,4))))) terms = terms.concat(g.k); });
+  terms = [...new Set(terms)].filter(t => t.length >= 3);
+  const nat = [];
+  D.mahsulotlar.forEach(m => {
+    const k = normal(m.k);
+    const mos = terms.filter(t => k.includes(t));
+    if (mos.length) {
+      const f = L(m,"f") || [];
+      const sabab = f.find(x => mos.some(t => normal(x).includes(t))) || f[0] || "";
+      nat.push({m, ball: mos.length + (m.b === 3 ? .5 : 0), sabab});
+    }
+  });
+  nat.sort((a,b) => b.ball - a.ball);
+  const eng = nat.length ? nat[0].ball : 0;
+  return nat.filter(x => x.ball >= Math.max(1, eng * .5)).slice(0, 12);   // kuchsiz moslarni chiqarmaymiz
+}
+function muammoChiplar(){
+  $("mChip").innerHTML = MUAMMOLAR.map((g,i) => `<button class="m-chip ${mFaol===i?"faol":""}" data-m="${i}">${esc(g[TIL])}</button>`).join("");
+}
+function tavsiyaKorsat(){
+  const nat = tavsiyaQil(mq);
+  $("sarlavha").textContent = TIL==="ru" ? "🩺 Подходящие вам товары" : "🩺 Sizga mos mahsulotlar";
+  $("soni").textContent = nat.length + " " + S.dona;
+  const bosh = `<div class="tavsiya-bosh"><span>«${esc(mq)}»</span><button data-mtoz="1">✖ ${TIL==="ru"?"Сбросить":"Tozalash"}</button></div>`;
+  const ogoh = `<div class="ogoh-kichik">⚠️ ${TIL==="ru" ? "Это не лекарство. Перед применением проконсультируйтесь с врачом." : "Bu dori emas. Qo'llashdan oldin shifokor bilan maslahatlashing."}</div>`;
+  if (!nat.length) {
+    $("tor").innerHTML = bosh + `<div class="bosh-yoq">${TIL==="ru" ? "Подходящий товар не найден 🤷<br>Напишите иначе или спросите оператора." : "Mos mahsulot topilmadi 🤷<br>Boshqacha yozib ko'ring yoki operatordan so'rang."}</div>`;
+    return;
+  }
+  $("tor").innerHTML = bosh + `<div class="tor">${nat.map(x => kartaHtml(x.m, x.sabab)).join("")}</div>` + ogoh;
+  jonlantir();
+}
+function muammoIzla(matn, i){
+  mq = String(matn||"").trim(); mFaol = (i === undefined ? -1 : i);
+  muammoChiplar();
+  if (!mq) { royxat(); return; }
+  haptic("light"); tavsiyaKorsat();
+  const y = document.querySelector(".sarlavha").getBoundingClientRect().top + window.scrollY - 120;
+  window.scrollTo({top: Math.max(0, y), behavior: "smooth"});
+}
 function royxat(){
+  if (mq) { mFaol >= 0 ? muammoKeyin(MUAMMOLAR[mFaol]) : tavsiyaKorsat(); return; }
   const q = qidiruv.trim().toLowerCase();
   let ms = D.mahsulotlar.filter(m => (bolim<0 || m.b===bolim) && (!q || m.s.includes(q) || L(m,"n").toLowerCase().includes(q)));
   $("sarlavha").textContent = q ? "🔍 " + qidiruv : (bolim<0 ? S.hammasi : D.bolimlar[bolim][TIL]);
@@ -388,13 +478,14 @@ function royxat(){
            : `<div class="tor">${x.ms.map(kartaHtml).join("")}</div>`) + `</div>`).join("");
   jonlantir();
 }
-function kartaHtml(m){
+function kartaHtml(m, sabab){
   return `
     <div class="mk">
       <div class="rasm" data-ochish="${m.id}" style="background-image:url('${m.img}')"></div>
       <div class="ich">
         <div class="nom" data-ochish="${m.id}">${esc(qisqaNom(m))}</div>
         <div class="tur">${esc(tafsil(m))}</div>
+        ${sabab ? `<div class="sabab">✅ ${esc(sabab)}</div>` : ""}
         <div class="narx">${m.p ? so(m.p) : S.kelishiladi}</div>
         <div data-t="${m.id}">${tugmaHtml(m)}</div>
       </div>
@@ -479,11 +570,44 @@ function yubor(){
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-a]"); if (a) { ozgartir(a.dataset.id, a.dataset.a === "+" ? 1 : -1); return; }
   const o = e.target.closest("[data-ochish]"); if (o) { batafsil(o.dataset.ochish); return; }
-  const c = e.target.closest("[data-b]"); if (c) { bolim = +c.dataset.b; chiplar(); royxat(); window.scrollTo({top:0,behavior:"smooth"}); return; }
+  const mc = e.target.closest("[data-m]"); if (mc) {
+    const i = +mc.dataset.m, g = MUAMMOLAR[i];
+    $("muammo").value = ""; mFaol = i; mq = g[TIL]; muammoChiplar(); haptic("light"); muammoKeyin(g);
+    const y = document.querySelector(".sarlavha").getBoundingClientRect().top + window.scrollY - 120;
+    window.scrollTo({top: Math.max(0, y), behavior: "smooth"});
+    return; }
+  if (e.target.closest("[data-mtoz]")) { $("muammo").value = ""; muammoIzla(""); return; }
+  if (e.target.id === "mTop") { muammoIzla($("muammo").value); return; }
+  const c = e.target.closest("[data-b]"); if (c) { mq = ""; mFaol = -1; muammoChiplar(); bolim = +c.dataset.b; chiplar(); royxat(); window.scrollTo({top:0,behavior:"smooth"}); return; }
   if (e.target.closest("[data-yop]") || e.target.id === "parda") { yopOyna(); return; }
   if (e.target.closest("[data-tozala]")) { savat = {}; saqla(); savatEkran(); royxat(); return; }
 });
-$("qidir").addEventListener("input", e => { qidiruv = e.target.value; royxat(); });
+$("qidir").addEventListener("input", e => { qidiruv = e.target.value; if (mq) { mq = ""; mFaol = -1; muammoChiplar(); } royxat(); });
+$("muammo").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); muammoIzla(e.target.value); } });
+// Tayyor tugma bosilganda: guruhning kalit so'zlari bilan aniq qidiramiz, sarlavhada esa chiroyli nom ko'rinadi
+function muammoKeyin(g){
+  const nat = tavsiyaQilGuruh(g);
+  $("sarlavha").textContent = TIL==="ru" ? "🩺 Подходящие вам товары" : "🩺 Sizga mos mahsulotlar";
+  $("soni").textContent = nat.length + " " + S.dona;
+  const bosh = `<div class="tavsiya-bosh"><span>${esc(g[TIL])}</span><button data-mtoz="1">✖ ${TIL==="ru"?"Сбросить":"Tozalash"}</button></div>`;
+  const ogoh = `<div class="ogoh-kichik">⚠️ ${TIL==="ru" ? "Это не лекарство. Перед применением проконсультируйтесь с врачом." : "Bu dori emas. Qo'llashdan oldin shifokor bilan maslahatlashing."}</div>`;
+  $("tor").innerHTML = bosh + (nat.length ? `<div class="tor">${nat.map(x => kartaHtml(x.m, x.sabab)).join("")}</div>` + ogoh
+    : `<div class="bosh-yoq">${TIL==="ru" ? "Подходящий товар пока не найден 🤷" : "Hozircha mos mahsulot yo'q 🤷"}</div>`);
+  jonlantir();
+}
+function tavsiyaQilGuruh(g){
+  const nat = [];
+  D.mahsulotlar.forEach(m => {
+    const k = normal(m.k), mos = g.k.filter(t => k.includes(t));
+    if (mos.length) {
+      const f = L(m,"f") || [];
+      nat.push({m, ball: mos.length + (m.b === 3 ? .5 : 0), sabab: f.find(x => mos.some(t => normal(x).includes(t))) || f[0] || ""});
+    }
+  });
+  return nat.sort((a,b) => b.ball - a.ball).slice(0, 12);
+}
+$("mSar").textContent = TIL === "ru" ? "Что вас беспокоит? Подберём товар" : "Sizni nima bezovta qilyapti? Mos mahsulot topamiz";
+$("muammo").placeholder = TIL === "ru" ? "Например: кашель, усталость, давление…" : "Masalan: yo'tal, charchoq, qon bosimi…";
 $("pastki").addEventListener("click", asosiyTugma);
 if (tg) { tg.MainButton.onClick(asosiyTugma); tg.BackButton.onClick(yopOyna); }
 
@@ -491,7 +615,7 @@ fetch("data.json?v=" + Date.now()).then(r => r.json()).then(d => {
   D = d;
   D.mahsulotlar.sort((a, b) => a.b - b.b || (a.g || "").localeCompare(b.g || "") || a.n.localeCompare(b.n));
   for (const id in savat) if (!mahsulot(id)) delete savat[id];
-  chiplar(); royxat(); yangilaTugma();
+  chiplar(); muammoChiplar(); royxat(); yangilaTugma();
   const boshlang = par.get("b"); if (boshlang !== null) { bolim = +boshlang; chiplar(); royxat(); }
 }).catch(() => { $("tor").innerHTML = `<div class="bosh-yoq" style="grid-column:1/-1">⚠️ Internet?</div>`; });
 </script>
