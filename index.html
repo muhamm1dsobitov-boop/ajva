@@ -14,7 +14,28 @@
 .qora{ --fon:#101613; --karta:#18211c; --matn:#eef3ef; --xira:#97a59c; --chiziq:#26322b; }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--fon);color:var(--matn);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-body{padding-bottom:90px}
+body{padding-bottom:90px;max-width:760px;margin:0 auto}
+/* Yopishqoq qidiruv + bo'limlar */
+.yopishqoq{position:sticky;top:0;z-index:10;background:var(--fon);padding-bottom:2px}
+.yopishqoq.soya{box-shadow:0 6px 14px rgba(0,0,0,.06)}
+/* Banner yorliqlari */
+.yorliqlar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;position:relative;z-index:1}
+.yorliq{font-size:12px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(232,201,119,.35)}
+/* Bo'lim lentasi (gorizontal) */
+.lenta{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 12px 6px;scrollbar-width:none;scroll-padding:12px}
+.lenta::-webkit-scrollbar{display:none}
+.lenta .mk{flex:0 0 44%;scroll-snap-align:start}
+@media(min-width:560px){.lenta .mk{flex-basis:29%}}
+.lenta .yana{flex:0 0 30%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:var(--radius);
+  border:1.5px dashed var(--chiziq);color:var(--yashil2);font-weight:700;font-size:14px;scroll-snap-align:start;min-height:200px}
+.qora .lenta .yana{color:var(--oltin2)}
+.lenta .yana i{font-style:normal;font-size:26px;width:46px;height:46px;border-radius:50%;background:var(--karta);display:flex;align-items:center;justify-content:center;border:1px solid var(--chiziq)}
+.guruh{margin-bottom:6px}
+.guruh .bolim-sar{margin:16px 12px 10px}
+.guruh:first-child .bolim-sar{margin-top:4px}
+/* Yuklanish skeleti */
+.skelet{background:linear-gradient(90deg,var(--chiziq) 25%,var(--fon) 50%,var(--chiziq) 75%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:var(--radius)}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 /* Bosh qism */
 .bosh{background:linear-gradient(135deg,var(--yashil),#073d27);color:#fff;padding:16px 16px 54px;position:relative;overflow:hidden}
@@ -85,6 +106,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .pastki{position:fixed;left:12px;right:12px;bottom:12px;height:52px;border-radius:14px;background:var(--yashil);color:#fff;font-weight:700;font-size:16px;
   display:none;z-index:30;box-shadow:0 8px 24px rgba(11,93,59,.35)}
 .pastki.kor{display:block}
+.pastki{max-width:736px;margin:0 auto}
+.oyna{max-width:760px;margin:0 auto}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:rgba(20,30,25,.92);color:#fff;padding:10px 16px;border-radius:12px;
   font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:40;white-space:nowrap}
 .toast.kor{opacity:1}
@@ -94,14 +117,19 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <body>
 <div class="bosh">
   <div class="brend"><div class="logo"></div><div><b>AJVA XURMO MARKET</b><span id="shior"></span></div></div>
+  <div class="yorliqlar" id="yorliqlar"></div>
 </div>
-<div class="qidiruv">
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-  <input id="qidir" type="search" autocomplete="off">
+<div class="yopishqoq" id="yopishqoq">
+  <div class="qidiruv">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="qidir" type="search" autocomplete="off">
+  </div>
+  <div class="chiplar" id="chiplar"></div>
 </div>
-<div class="chiplar" id="chiplar"></div>
 <div class="sarlavha"><span id="sarlavha"></span><small id="soni"></small></div>
-<div class="tor" id="tor"><div class="yuklanmoqda">…</div></div>
+<div id="tor"><div class="tor">
+  <div class="skelet" style="aspect-ratio:3/4"></div><div class="skelet" style="aspect-ratio:3/4"></div>
+  <div class="skelet" style="aspect-ratio:3/4"></div><div class="skelet" style="aspect-ratio:3/4"></div></div></div>
 
 <div class="parda" id="parda"></div>
 <div class="oyna" id="oyna"></div>
@@ -139,6 +167,10 @@ if (tg) {
   if (tg.colorScheme === "dark") document.documentElement.classList.add("qora");
 }
 $("shior").textContent = S.shior;
+$("yorliqlar").innerHTML = (TIL === "ru"
+  ? ["🚚 Доставка по Узбекистану", "🕘 09:00–23:00", "📍 7 филиалов"]
+  : ["🚚 O'zbekiston bo'ylab yetkazish", "🕘 09:00–23:00", "📍 7 ta filial"]).map(t => `<span class="yorliq">${t}</span>`).join("");
+window.addEventListener("scroll", () => $("yopishqoq").classList.toggle("soya", window.scrollY > 120), {passive: true});
 $("qidir").placeholder = S.qidir;
 document.documentElement.lang = TIL;
 
@@ -154,6 +186,8 @@ function chiplar(){
   const h = [`<button class="chip ${bolim<0?"faol":""}" data-b="-1">${S.hammasi}</button>`];
   D.bolimlar.forEach((b,i) => { if (D.mahsulotlar.some(m=>m.b===i)) h.push(`<button class="chip ${bolim===i?"faol":""}" data-b="${i}">${esc(b[TIL])}</button>`); });
   $("chiplar").innerHTML = h.join("");
+  const f = document.querySelector(".chip.faol");
+  if (f) f.scrollIntoView({inline: "center", block: "nearest", behavior: "smooth"});
 }
 function tugmaHtml(m){
   const n = savat[m.id]||0;
@@ -165,16 +199,19 @@ function royxat(){
   let ms = D.mahsulotlar.filter(m => (bolim<0 || m.b===bolim) && (!q || m.s.includes(q) || L(m,"n").toLowerCase().includes(q)));
   $("sarlavha").textContent = q ? "🔍 " + qidiruv : (bolim<0 ? S.hammasi : D.bolimlar[bolim][TIL]);
   $("soni").textContent = ms.length + " " + S.dona;
-  if (!ms.length){ $("tor").innerHTML = `<div class="bosh-yoq" style="grid-column:1/-1">${S.yoq}</div>`; return; }
-  // Bo'limlar (yoki bitta bo'lim ichida turlar) alohida sarlavha bilan
-  const guruhla = bolim < 0 && !q
+  if (!ms.length){ $("tor").innerHTML = `<div class="bosh-yoq">${S.yoq}</div>`; return; }
+  // "Hammasi": har bir bo'lim — gorizontal lenta. Bo'lim ichida: turlar — sarlavha + 2 ustunli to'r.
+  const lenta = bolim < 0 && !q;
+  const guruhla = lenta
     ? D.bolimlar.map((b,i) => ({nom: b[TIL], bi: i, ms: ms.filter(m => m.b === i)}))
     : (!q ? [...new Set(ms.map(m => m.g))].map(g => ({nom: (TIL==="ru" ? (ms.find(m=>m.g===g)||{}).g_ru : g) || "", ms: ms.filter(m => m.g === g)}))
           : [{nom: "", ms}]);
-  $("tor").innerHTML = guruhla.filter(x => x.ms.length).map(x =>
-    (x.nom ? `<div class="bolim-sar"><span>${esc(x.nom)} <small>${x.ms.length}</small></span>${x.bi !== undefined
+  $("tor").innerHTML = guruhla.filter(x => x.ms.length).map(x => `<div class="guruh">` +
+    (x.nom ? `<div class="bolim-sar"><span>${esc(x.nom)} <small>${x.ms.length}</small></span>${lenta
       ? `<button data-b="${x.bi}">${S.hammasi} ›</button>` : ""}</div>` : "") +
-    x.ms.slice(0, x.bi !== undefined ? 4 : 999).map(kartaHtml).join("")).join("");
+    (lenta ? `<div class="lenta">${x.ms.map(kartaHtml).join("")}${x.ms.length > 2
+               ? `<button class="yana" data-b="${x.bi}"><i>›</i>${S.hammasi}</button>` : ""}</div>`
+           : `<div class="tor">${x.ms.map(kartaHtml).join("")}</div>`) + `</div>`).join("");
 }
 function kartaHtml(m){
   return `
