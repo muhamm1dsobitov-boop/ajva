@@ -153,10 +153,71 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 @keyframes yilt{0%,100%{opacity:0;transform:scale(.6) translateY(4px)}50%{opacity:.9;transform:scale(1) translateY(-4px)}}
 .sakra{animation:sakra .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes sakra{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+/* ===== 3D SAHNA: to'q yashil osmon, oy, oltin palmalar, barxanlar, fonarlar ===== */
+html{background:#043219}
+body{background:transparent !important;background-image:none !important}
+.sahna{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  background:radial-gradient(ellipse 110% 70% at 50% 18%,#1a9b4d 0,#0d7238 32%,#07502a 62%,#043219 100%)}
+.sahna > div{position:absolute;will-change:transform}
+.q-naqsh{inset:-40px;opacity:.55;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23e9c46a' stroke-opacity='.16' stroke-width='1'%3E%3Cpath d='M32 12l6 14.5L52.5 32 38 38 32 52.5 26 38 11.5 32 26 26z'/%3E%3Crect x='20' y='20' width='24' height='24' transform='rotate(45 32 32)'/%3E%3Crect x='20' y='20' width='24' height='24'/%3E%3C/g%3E%3C/svg%3E");
+  transform:translate3d(var(--p0x,0),var(--p0y,0),0)}
+.q-yulduz{inset:-20px;background-image:
+  radial-gradient(1.6px 1.6px at 12% 18%,#fff6d0,transparent),radial-gradient(1.2px 1.2px at 34% 8%,#fff,transparent),
+  radial-gradient(1.4px 1.4px at 58% 22%,#ffe9a6,transparent),radial-gradient(1px 1px at 76% 12%,#fff,transparent),
+  radial-gradient(1.6px 1.6px at 88% 30%,#fff6d0,transparent),radial-gradient(1.1px 1.1px at 22% 36%,#fff,transparent),
+  radial-gradient(1.3px 1.3px at 66% 40%,#ffe9a6,transparent),radial-gradient(1px 1px at 46% 30%,#fff,transparent);
+  animation:yiltil 5s ease-in-out infinite;transform:translate3d(var(--p0x,0),var(--p0y,0),0)}
+@keyframes yiltil{0%,100%{opacity:.55}50%{opacity:1}}
+.q-oy{top:14px;right:14px;width:50px;height:50px;border-radius:50%;
+  box-shadow:16px -8px 0 2px #f6dc8c, 0 0 60px 6px rgba(246,220,140,.25);
+  transform:translate3d(var(--p1x,0),var(--p1y,0),0) rotate(-18deg)}
+.q-palma{left:-30px;right:-30px;bottom:-30px;height:100%;
+  background:url(fon_palma.svg) center bottom/cover no-repeat;
+  transform:translate3d(var(--p2x,0),calc(var(--p2y,0px) + var(--sy2,0px)),0)}
+.q-fonar{left:-20px;right:-20px;top:-20px;height:60%;
+  background:url(fon_fonar.svg) center top/cover no-repeat;
+  transform:translate3d(var(--p3x,0),calc(var(--p3y,0px) + var(--sy3,0px)),0);
+  animation:tebran 6s ease-in-out infinite;transform-origin:50% 0}
+@keyframes tebran{0%,100%{rotate:-.6deg}50%{rotate:.6deg}}
+.q-nur{inset:0;background:radial-gradient(ellipse 60% 40% at 50% 100%,rgba(246,220,140,.18),transparent 70%)}
+/* Bosh qism shaffof — sahna ko'rinib turadi */
+.bosh{background:transparent;padding-right:70px}
+.brend span{text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.bosh:after{border-color:rgba(246,220,140,.45)}
+/* Yopishqoq panel — to'q shisha */
+.yopishqoq{background:rgba(4,50,25,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.yopishqoq.soya{box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.chip{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(233,196,106,.35)}
+.chip.faol{background:linear-gradient(135deg,#f6dc8c,#d4a537);border-color:#f6dc8c;color:#0b3d28;font-weight:700}
+.sarlavha{color:#fff}
+.sarlavha small{color:rgba(255,255,255,.7)}
+/* Bo'lim panellari — shisha, oltin hoshiya */
+.guruh{background:rgba(3,38,20,.55) !important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  box-shadow:inset 0 0 0 1px rgba(233,196,106,.38), 0 10px 30px rgba(0,0,0,.25)}
+.guruh .bolim-sar span{color:#f6dc8c;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.guruh .bolim-sar small{color:rgba(255,255,255,.65)}
+.guruh .bolim-sar button{color:#f6dc8c}
+.bolim-sar{background:none}
+/* Kartochkalar — oq, aniq, kuchli soya (uzoqdan ham yaqqol ko'rinadi) */
+.mk{background:#fff;color:#141c18;border:0;box-shadow:0 10px 26px rgba(0,0,0,.38), 0 2px 6px rgba(0,0,0,.18)}
+.mk .nom{font-size:14px;font-weight:700;color:#141c18}
+.mk .tur{color:#5d6a62}
+.mk .narx{font-size:16.5px;font-weight:800;color:#0b6b3f}
+.mk .qosh{background:linear-gradient(135deg,#0f7a48,#0b5d3b);box-shadow:0 4px 10px rgba(11,93,59,.35)}
+.lenta .yana{border-color:rgba(233,196,106,.55);color:#f6dc8c;background:rgba(255,255,255,.05)}
+.lenta .yana i{background:rgba(255,255,255,.12);border-color:rgba(233,196,106,.45)}
+.bosh-yoq{color:#fff}
+.pastki{background:linear-gradient(135deg,#f6dc8c,#d4a537);color:#0b3d28;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+@media (prefers-reduced-motion: reduce){.q-fonar,.q-yulduz{animation:none !important}}
 @media (prefers-reduced-motion: reduce){.mk,.mk .rasm:before,.mk .rasm:after,.bosh:after,.yulduz{animation:none !important;transition:none !important}.mk{opacity:1;--ty:0px}}
 </style>
 </head>
 <body>
+<div class="sahna" aria-hidden="true">
+  <div class="q-naqsh"></div><div class="q-yulduz"></div><div class="q-oy"></div>
+  <div class="q-nur"></div><div class="q-palma"></div><div class="q-fonar"></div>
+</div>
 <div class="bosh">
   <div class="brend"><div class="logo"></div><div><b>AJVA XURMO MARKET</b><span id="shior"></span></div></div>
   <div class="yorliqlar" id="yorliqlar"></div>
@@ -206,7 +267,7 @@ try { savat = JSON.parse(localStorage.getItem("ajva_savat") || "{}"); } catch(e)
 if (tg) {
   tg.ready(); tg.expand();
   try { tg.setHeaderColor("#0b5d3b"); tg.setBackgroundColor(getComputedStyle(document.body).backgroundColor); } catch(e) {}
-  if (tg.colorScheme === "dark") document.documentElement.classList.add("qora");
+  try { tg.setHeaderColor("#07502a"); tg.setBackgroundColor("#043219"); tg.setBottomBarColor && tg.setBottomBarColor("#043219"); } catch(e) {}
 }
 $("shior").textContent = S.shior;
 $("yorliqlar").innerHTML = (TIL === "ru"
@@ -252,7 +313,26 @@ function giro(beta, gamma){
   const gx = Math.max(-9, Math.min(9, (beta - bazaB) * .6)), gy = Math.max(-9, Math.min(9, (gamma - bazaG) * .8));
   document.documentElement.style.setProperty("--gx", (-gx).toFixed(1) + "deg");
   document.documentElement.style.setProperty("--gy", gy.toFixed(1) + "deg");
+  qatlamlar(gy, gx);
 }
+// Fon qatlamlari har xil chuqurlikda siljiydi (3D parallaks)
+function qatlamlar(x, y){
+  const r = document.documentElement.style;
+  [[0, .6], [1, 1.4], [2, 2.6], [3, 4.2]].forEach(([i, k]) => {
+    r.setProperty("--p" + i + "x", (-x * k).toFixed(1) + "px");
+    r.setProperty("--p" + i + "y", (-y * k * .6).toFixed(1) + "px");
+  });
+}
+window.addEventListener("scroll", () => {
+  const s = window.scrollY, r = document.documentElement.style;
+  r.setProperty("--sy2", Math.min(60, s * .06).toFixed(1) + "px");
+  r.setProperty("--sy3", (-Math.min(140, s * .25)).toFixed(1) + "px");
+}, {passive: true});
+// Kompyuterda sichqoncha bilan ham sahna siljiydi
+window.addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse") return;
+  qatlamlar((e.clientX / innerWidth - .5) * 12, (e.clientY / innerHeight - .5) * 10);
+}, {passive: true});
 const harakatYoq = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (!harakatYoq) {
   let tgGiro = false;
