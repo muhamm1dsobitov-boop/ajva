@@ -112,6 +112,29 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:40;white-space:nowrap}
 .toast.kor{opacity:1}
 .yuklanmoqda{padding:60px 20px;text-align:center;color:var(--xira)}
+/* ===== 3D va harakat ===== */
+.tor,.lenta{perspective:900px}
+.mk{--rx:0deg;--ry:0deg;--ty:18px;opacity:0;transform-style:preserve-3d;
+  transform:translateY(var(--ty)) rotateX(calc(var(--rx) + var(--gx,0deg))) rotateY(calc(var(--ry) + var(--gy,0deg)));
+  transition:opacity .5s ease, transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .3s;will-change:transform}
+.mk.kor{opacity:1;--ty:0px}
+.mk.egil{transition:opacity .5s, transform .08s linear, box-shadow .3s;box-shadow:0 14px 30px rgba(11,93,59,.18)}
+.mk .rasm{transform:translateZ(28px);transform-style:preserve-3d}
+.mk .rasm:before{content:"";position:absolute;inset:0;background:inherit;background-size:contain;background-position:center;
+  background-repeat:no-repeat;animation:nafas 4.5s ease-in-out infinite;animation-delay:var(--kechik,0s)}
+.mk .rasm{background-size:0 0 !important}
+@keyframes nafas{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.025)}}
+.mk .rasm:after{content:"";position:absolute;left:22%;right:22%;bottom:6%;height:7%;border-radius:50%;
+  background:radial-gradient(rgba(0,0,0,.18),transparent 70%);animation:soya 4.5s ease-in-out infinite;animation-delay:var(--kechik,0s)}
+@keyframes soya{0%,100%{transform:scaleX(1);opacity:.9}50%{transform:scaleX(.82);opacity:.55}}
+.mk .ich{transform:translateZ(12px)}
+.bosh:after{animation:aylan 18s linear infinite}
+@keyframes aylan{to{transform:rotate(360deg)}}
+.yulduz{position:absolute;color:var(--oltin2);font-size:12px;opacity:0;animation:yilt 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes yilt{0%,100%{opacity:0;transform:scale(.6) translateY(4px)}50%{opacity:.9;transform:scale(1) translateY(-4px)}}
+.sakra{animation:sakra .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes sakra{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.mk,.mk .rasm:before,.mk .rasm:after,.bosh:after,.yulduz{animation:none !important;transition:none !important}.mk{opacity:1;--ty:0px}}
 </style>
 </head>
 <body>
@@ -171,6 +194,58 @@ $("yorliqlar").innerHTML = (TIL === "ru"
   ? ["🚚 Доставка по Узбекистану", "🕘 09:00–23:00", "📍 7 филиалов"]
   : ["🚚 O'zbekiston bo'ylab yetkazish", "🕘 09:00–23:00", "📍 7 ta filial"]).map(t => `<span class="yorliq">${t}</span>`).join("");
 window.addEventListener("scroll", () => $("yopishqoq").classList.toggle("soya", window.scrollY > 120), {passive: true});
+
+/* ===== 3D va harakat ===== */
+// Bannerdagi yiltillovchi yulduzchalar
+[[12,70,0],[38,18,1.1],[62,64,2.2],[84,26,.6],[92,74,1.7]].forEach(([x,y,k]) => {
+  const s = document.createElement("span"); s.className = "yulduz"; s.textContent = "✦";
+  s.style.cssText = `left:${x}%;top:${y}%;animation-delay:${k}s`; document.querySelector(".bosh").appendChild(s);
+});
+// Kartochkalar ekranga chiqqanda suzib chiqadi
+const korinish = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(en => {
+  if (en.isIntersecting) { en.target.classList.add("kor"); korinish.unobserve(en.target); }
+}), {rootMargin: "0px 60px 40px 0px"}) : null;
+function jonlantir(){
+  document.querySelectorAll(".mk:not(.kor)").forEach((el, i) => {
+    el.style.setProperty("--kechik", (Math.random() * 3).toFixed(2) + "s");
+    el.style.transitionDelay = Math.min(i % 6, 5) * 50 + "ms";
+    korinish ? korinish.observe(el) : el.classList.add("kor");
+  });
+}
+// Barmoq / sichqoncha tegizganda kartochka egiladi
+document.addEventListener("pointermove", e => {
+  const k = e.target.closest(".mk"); if (!k) return;
+  const r = k.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+  k.style.setProperty("--ry", (x * 14).toFixed(1) + "deg"); k.style.setProperty("--rx", (-y * 12).toFixed(1) + "deg");
+  k.classList.add("egil");
+}, {passive: true});
+["pointerleave", "pointerout", "pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, e => {
+  const k = e.target.closest && e.target.closest(".mk"); if (!k || (ev === "pointerout" && k.contains(e.relatedTarget))) return;
+  k.style.setProperty("--rx", "0deg"); k.style.setProperty("--ry", "0deg"); k.classList.remove("egil");
+}, {passive: true}));
+// Telefonni qiyshaytirganda hamma kartochkalar 3D egiladi (giroskop)
+let bazaB = null, bazaG = null;
+function giro(beta, gamma){
+  if (beta == null || gamma == null) return;
+  if (bazaB === null) { bazaB = beta; bazaG = gamma; }
+  bazaB += (beta - bazaB) * .01; bazaG += (gamma - bazaG) * .01;   // asta-sekin "tekis holat"ga moslashadi
+  const gx = Math.max(-9, Math.min(9, (beta - bazaB) * .6)), gy = Math.max(-9, Math.min(9, (gamma - bazaG) * .8));
+  document.documentElement.style.setProperty("--gx", (-gx).toFixed(1) + "deg");
+  document.documentElement.style.setProperty("--gy", gy.toFixed(1) + "deg");
+}
+const harakatYoq = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!harakatYoq) {
+  let tgGiro = false;
+  try {
+    if (tg && tg.DeviceOrientation && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0")) {
+      tg.DeviceOrientation.start({refresh_rate: 50});
+      tg.onEvent("deviceOrientationChanged", () => giro(tg.DeviceOrientation.beta * 57.3, tg.DeviceOrientation.gamma * 57.3));
+      tgGiro = true;
+    }
+  } catch (e) {}
+  if (!tgGiro) window.addEventListener("deviceorientation", e => giro(e.beta, e.gamma), {passive: true});
+}
 $("qidir").placeholder = S.qidir;
 document.documentElement.lang = TIL;
 
@@ -212,6 +287,7 @@ function royxat(){
     (lenta ? `<div class="lenta">${x.ms.map(kartaHtml).join("")}${x.ms.length > 2
                ? `<button class="yana" data-b="${x.bi}"><i>›</i>${S.hammasi}</button>` : ""}</div>`
            : `<div class="tor">${x.ms.map(kartaHtml).join("")}</div>`) + `</div>`).join("");
+  jonlantir();
 }
 function kartaHtml(m){
   return `
@@ -268,6 +344,7 @@ function ozgartir(id, d){
   savat[id] = Math.max(0, (savat[id]||0) + d);
   if (!savat[id]) delete savat[id];
   if (d > 0 && savat[id] === 1) toast(S.qoshildi);
+  if (d > 0) { const p = $("pastki"); p.classList.remove("sakra"); void p.offsetWidth; p.classList.add("sakra"); }
   haptic(d > 0 ? "light" : "soft");
   saqla();
   document.querySelectorAll(`[data-t="${id}"]`).forEach(el => el.innerHTML = tugmaHtml(mahsulot(id)));
