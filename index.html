@@ -572,15 +572,15 @@ function royxat(){
   $("tor").innerHTML = guruhla.filter(x => x.ms.length).map(x => `<div class="guruh" data-bb="${x.bi !== undefined ? x.bi : (bolim >= 0 ? bolim : "")}">` +
     (x.nom ? `<div class="bolim-sar"><span>${esc(x.nom)} <small>${x.ms.length}</small></span>${lenta
       ? `<button data-b="${x.bi}">${S.hammasi} ›</button>` : ""}</div>` : "") +
-    (lenta ? `<div class="lenta">${x.ms.map(kartaHtml).join("")}${x.ms.length > 2
+    (lenta ? `<div class="lenta">${x.ms.map(m => kartaHtml(m)).join("")}${x.ms.length > 2
                ? `<button class="yana" data-b="${x.bi}"><i>›</i>${S.hammasi}</button>` : ""}</div>`
-           : `<div class="tor">${x.ms.map(kartaHtml).join("")}</div>`) + `</div>`).join("");
+           : `<div class="tor">${x.ms.map(m => kartaHtml(m)).join("")}</div>`) + `</div>`).join("");
   jonlantir();
 }
 function kartaHtml(m, sabab){
   return `
     <div class="mk">
-      <div class="rasm" data-ochish="${m.id}" style="background-image:url('${m.img}')"></div>
+      <div class="rasm" data-ochish="${m.id}" style="background-image:url('${m.img || "logo.jpg"}')"></div>
       <div class="ich">
         <div class="nom" data-ochish="${m.id}">${esc(qisqaNom(m))}</div>
         <div class="tur">${esc(tafsil(m))}</div>
@@ -595,7 +595,7 @@ function batafsil(id){
   ochiqId = id; ekran = "batafsil";
   const li = a => a && a.length ? "<ul>" + a.map(x => `<li>${esc(x)}</li>`).join("") + "</ul>" : "";
   $("oyna").innerHTML = `
-    <div style="position:relative"><div class="rasm" style="background-image:url('${m.img}')"></div>
+    <div style="position:relative"><div class="rasm" style="background-image:url('${m.img || "logo.jpg"}')"></div>
       <button class="yopish" data-yop="1">×</button></div>
     <div class="ich">
       <h2>${esc(L(m,"n"))}</h2>
@@ -620,7 +620,7 @@ function savatEkran(){
     </div>
     ${ids.length ? ids.map(id => { const m = mahsulot(id); return `
       <div class="savat-q">
-        <div class="r" style="background-image:url('${m.img}')"></div>
+        <div class="r" style="background-image:url('${m.img || "logo.jpg"}')"></div>
         <div class="m"><b>${esc(qisqaNom(m))}</b><span class="narx" style="font-size:14px">${m.p ? so(m.p*savat[id]) : S.kelishiladi}</span></div>
         <div data-t="${m.id}">${tugmaHtml(m)}</div>
       </div>`; }).join("") + `<div class="jami"><span>${S.jami}</span><span>${so(s)}</span></div><div class="izoh">${S.yetkaz}</div>`
