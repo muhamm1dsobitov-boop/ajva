@@ -30,9 +30,28 @@ body{padding-bottom:90px;max-width:760px;margin:0 auto}
   border:1.5px dashed var(--chiziq);color:var(--yashil2);font-weight:700;font-size:14px;scroll-snap-align:start;min-height:200px}
 .qora .lenta .yana{color:var(--oltin2)}
 .lenta .yana i{font-style:normal;font-size:26px;width:46px;height:46px;border-radius:50%;background:var(--karta);display:flex;align-items:center;justify-content:center;border:1px solid var(--chiziq)}
-.guruh{margin-bottom:6px}
-.guruh .bolim-sar{margin:16px 12px 10px}
-.guruh:first-child .bolim-sar{margin-top:4px}
+.guruh{margin:0 8px 14px;padding:2px 0 12px;border-radius:22px;position:relative;
+  background:linear-gradient(160deg, var(--p1,#fbf6ea) 0%, var(--p2,#f3e7cc) 100%);
+  box-shadow:inset 0 0 0 1px rgba(201,161,74,.18)}
+.guruh .bolim-sar{margin:10px 10px 10px;background:none;padding:6px 6px 0}
+.guruh .lenta{padding:0 10px 4px}
+.guruh .tor{padding:0 10px}
+/* Bo'limga mos panel ranglari (kartochka orqasi) */
+.guruh[data-bb="0"]{--p1:#fdf5e4;--p2:#f2deb5}   /* Xurmolar — oltin-qum */
+.guruh[data-bb="1"]{--p1:#eef7fd;--p2:#d6eaf8}   /* Zamzam — moviy */
+.guruh[data-bb="2"]{--p1:#fff4dc;--p2:#f7dc9f}   /* Asal */
+.guruh[data-bb="3"]{--p1:#eef9f2;--p2:#d3eedf}   /* Vitaminlar — yalpiz */
+.guruh[data-bb="4"]{--p1:#fdf0f5;--p2:#f6d7e4}   /* Kollagen — pushti */
+.guruh[data-bb="5"]{--p1:#fdf1ea;--p2:#f6d6c2}   /* Zafaron — shaftoli */
+.guruh[data-bb="6"]{--p1:#f8f1ea;--p2:#e6d3c0}   /* Kofe */
+.guruh[data-bb="7"]{--p1:#f2f9ea;--p2:#d9ecc4}   /* Choy — yashil */
+.qora .guruh{background:linear-gradient(160deg, rgba(255,255,255,.04), rgba(201,161,74,.10))}
+/* Sahifa foni: nozik oltin islomiy naqsh */
+body{background-color:var(--fon);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23c9a14a' stroke-opacity='.16' stroke-width='1'%3E%3Cpath d='M28 10l5.3 12.7L46 28l-12.7 5.3L28 46l-5.3-12.7L10 28l12.7-5.3z'/%3E%3Crect x='17' y='17' width='22' height='22' transform='rotate(45 28 28)'/%3E%3Crect x='17' y='17' width='22' height='22'/%3E%3C/g%3E%3C/svg%3E");
+  background-attachment:fixed}
+:root{--fon:#f7f2e7}
+.qora{--fon:#0f1512}
 /* Yuklanish skeleti */
 .skelet{background:linear-gradient(90deg,var(--chiziq) 25%,var(--fon) 50%,var(--chiziq) 75%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:var(--radius)}
 @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
@@ -281,7 +300,7 @@ function royxat(){
     ? D.bolimlar.map((b,i) => ({nom: b[TIL], bi: i, ms: ms.filter(m => m.b === i)}))
     : (!q ? [...new Set(ms.map(m => m.g))].map(g => ({nom: (TIL==="ru" ? (ms.find(m=>m.g===g)||{}).g_ru : g) || "", ms: ms.filter(m => m.g === g)}))
           : [{nom: "", ms}]);
-  $("tor").innerHTML = guruhla.filter(x => x.ms.length).map(x => `<div class="guruh">` +
+  $("tor").innerHTML = guruhla.filter(x => x.ms.length).map(x => `<div class="guruh" data-bb="${x.bi !== undefined ? x.bi : (bolim >= 0 ? bolim : "")}">` +
     (x.nom ? `<div class="bolim-sar"><span>${esc(x.nom)} <small>${x.ms.length}</small></span>${lenta
       ? `<button data-b="${x.bi}">${S.hammasi} ›</button>` : ""}</div>` : "") +
     (lenta ? `<div class="lenta">${x.ms.map(kartaHtml).join("")}${x.ms.length > 2
