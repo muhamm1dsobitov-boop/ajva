@@ -227,6 +227,36 @@ body{background:transparent !important;background-image:none !important}
 .tavsiya-bosh{margin:0 12px 10px;padding:12px 14px;border-radius:16px;background:rgba(3,38,20,.6);color:#fff;font-size:13.5px;
   box-shadow:inset 0 0 0 1px rgba(246,220,140,.35);display:flex;justify-content:space-between;gap:10px;align-items:center}
 .tavsiya-bosh button{flex:none;color:#f6dc8c;font-weight:700;font-size:13.5px}
+/* ===== Banner slayder ===== */
+.slayder{margin:4px 12px 14px;position:relative;border-radius:20px;overflow:hidden;
+  box-shadow:0 14px 30px rgba(0,0,0,.38), inset 0 0 0 1px rgba(246,220,140,.4)}
+.slayder.yashir{display:none}
+.sl-ichi{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth}
+.sl-ichi::-webkit-scrollbar{display:none}
+.sl-ichi button{flex:0 0 100%;padding:0;scroll-snap-align:center;display:block;line-height:0}
+.sl-ichi img{width:100%;aspect-ratio:1200/560;display:block;object-fit:cover}
+.sl-nuqta{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.sl-nuqta i{width:7px;height:7px;border-radius:999px;background:rgba(255,255,255,.55);transition:.3s}
+.sl-nuqta i.faol{width:20px;background:#f6dc8c}
+/* ===== Mahsulot sahifasi: birga olinadigan, jami, kattalashtirish ===== */
+.birga{margin-top:18px}
+.birga h3{margin:0 0 10px;font-size:14.5px;color:var(--xira);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.birga-lenta{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.birga-lenta::-webkit-scrollbar{display:none}
+.bk{flex:0 0 132px;border:1px solid #e8ece9;border-radius:14px;overflow:hidden;background:#fff}
+.bk .r{aspect-ratio:1/1;background:#fff center/contain no-repeat}
+.bk .i{padding:7px 8px 9px}
+.bk b{display:block;font-size:12px;line-height:1.25;height:30px;overflow:hidden;color:#141c18}
+.bk span{display:block;font-size:13px;font-weight:800;color:#0b6b3f;margin:3px 0 6px}
+.bk button{width:100%;height:30px;border-radius:9px;background:#0b5d3b;color:#fff;font-weight:700;font-size:13px}
+.bk button.bor{background:#e6f5ec;color:#0b6b3f}
+.jami-qator{margin-top:10px;padding:10px 12px;border-radius:12px;background:#eef8f1;color:#0b6b3f;font-weight:800;font-size:14.5px;display:none}
+.jami-qator.kor{display:block}
+.oyna .rasm{cursor:zoom-in}
+.zoom{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center}
+.zoom.ochiq{display:flex}
+.zoom img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;border-radius:12px;touch-action:pinch-zoom}
+.zoom button{position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:24px}
 /* ===== Filiallar ===== */
 .yorliq[data-fil]{cursor:pointer;background:rgba(246,220,140,.22);border-color:#f6dc8c}
 .fil-tugma{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 12px 14px;padding:14px 16px;border-radius:18px;
@@ -274,6 +304,10 @@ body{background:transparent !important;background-image:none !important}
   </div>
   <div class="chiplar" id="chiplar"></div>
 </div>
+<div class="slayder" id="slayder">
+  <div class="sl-ichi" id="slIchi"></div>
+  <div class="sl-nuqta" id="slNuqta"></div>
+</div>
 <div class="muammo">
   <div class="m-sar">🩺 <b id="mSar"></b></div>
   <div class="m-qator"><input id="muammo" type="search" autocomplete="off"><button id="mTop">➜</button></div>
@@ -289,6 +323,7 @@ body{background:transparent !important;background-image:none !important}
 <div class="oyna" id="oyna"></div>
 <button class="pastki" id="pastki"></button>
 <div class="toast" id="toast"></div>
+<div class="zoom" id="zoom"><img id="zoomImg" alt=""><button data-zyop="1">×</button></div>
 
 <script>
 const tg = window.Telegram ? Telegram.WebApp : null;
@@ -556,7 +591,59 @@ function muammoIzla(matn, i){
   const y = document.querySelector(".sarlavha").getBoundingClientRect().top + window.scrollY - 120;
   window.scrollTo({top: Math.max(0, y), behavior: "smooth"});
 }
+/* ===== Banner slayder ===== */
+const BANNERLAR = [{img: "banner1.jpg", b: 0}, {img: "banner2.jpg", b: 1}, {img: "banner3.jpg", fil: true}];
+let slIdx = 0, slTaymer = null, slTegdi = false;
+function slayderQur(){
+  $("slIchi").innerHTML = BANNERLAR.map((x, i) =>
+    `<button data-sl="${i}"><img src="${x.img}" alt="" loading="${i ? "lazy" : "eager"}"></button>`).join("");
+  $("slNuqta").innerHTML = BANNERLAR.map((x, i) => `<i class="${i ? "" : "faol"}"></i>`).join("");
+  const el = $("slIchi");
+  el.addEventListener("scroll", () => {
+    const i = Math.round(el.scrollLeft / el.clientWidth);
+    if (i !== slIdx) { slIdx = i; document.querySelectorAll("#slNuqta i").forEach((n, k) => n.classList.toggle("faol", k === i)); }
+  }, {passive: true});
+  ["touchstart", "pointerdown"].forEach(ev => el.addEventListener(ev, () => { slTegdi = true; }, {passive: true}));
+  ["touchend", "pointerup"].forEach(ev => el.addEventListener(ev, () => { setTimeout(() => { slTegdi = false; }, 3000); }, {passive: true}));
+  clearInterval(slTaymer);
+  slTaymer = setInterval(() => {
+    if (slTegdi || $("slayder").classList.contains("yashir") || document.hidden) return;
+    const n = (slIdx + 1) % BANNERLAR.length;
+    el.scrollTo({left: n * el.clientWidth, behavior: "smooth"});
+  }, 4000);
+}
+function bannerBos(i){
+  const x = BANNERLAR[i]; if (!x) return;
+  haptic("light");
+  if (x.fil) { filialEkran(); return; }
+  bolim = x.b; qidiruv = ""; $("qidir").value = ""; mq = ""; mFaol = -1; muammoChiplar(); chiplar(); royxat();
+  const y = document.querySelector(".sarlavha").getBoundingClientRect().top + window.scrollY - 120;
+  window.scrollTo({top: Math.max(0, y), behavior: "smooth"});
+}
+/* ===== Mahsulot sahifasi: "bu bilan birga olishadi" ===== */
+const BIRGA = {0: [1, 2], 1: [0, 2], 2: [0, 7], 3: [3, 2], 4: [4, 3], 5: [7, 2], 6: [0, 7], 7: [2, 0]};
+function birgaTop(m){
+  const bolimlar = BIRGA[m.b] || [0, 2];
+  const nat = [];
+  bolimlar.forEach(b => D.mahsulotlar.filter(x => x.b === b && x.id !== m.id && x.p)
+    .sort((a, c) => (a.g === m.g ? -1 : 0) - (c.g === m.g ? -1 : 0) || a.p - c.p).slice(0, 2).forEach(x => nat.push(x)));
+  return nat.slice(0, 4);
+}
+function birgaHtml(m){
+  const ms = birgaTop(m); if (!ms.length) return "";
+  return `<div class="birga"><h3>🛒 ${TIL === "ru" ? "С этим покупают" : "Bu bilan birga olishadi"}</h3><div class="birga-lenta">` +
+    ms.map(x => `<div class="bk"><div class="r" data-ochish="${x.id}" style="background-image:url('${x.img || "logo.jpg"}')"></div>
+      <div class="i"><b data-ochish="${x.id}">${esc(L(x, "n"))}</b><span>${so(x.p)}</span>
+      <button data-birga="${x.id}" class="${savat[x.id] ? "bor" : ""}">${savat[x.id] ? "✓ " + (TIL === "ru" ? "В корзине" : "Savatda") : "+ " + S.qosh}</button></div></div>`).join("") +
+    `</div></div>`;
+}
+function jamiMatn(m){
+  const n = savat[m.id] || 0;
+  return n && m.p ? `🧾 ${n} × ${so(m.p)} = <span style="font-size:16px">${so(n * m.p)}</span>` : "";
+}
+function zoomOch(src){ $("zoomImg").src = src; $("zoom").classList.add("ochiq"); haptic("light"); }
 function royxat(){
+  $("slayder").classList.toggle("yashir", !(bolim < 0 && !qidiruv.trim() && !mq));
   if (mq) { mFaol >= 0 ? muammoKeyin(MUAMMOLAR[mFaol]) : tavsiyaKorsat(); return; }
   const q = qidiruv.trim().toLowerCase();
   let ms = D.mahsulotlar.filter(m => (bolim<0 || m.b===bolim) && (!q || m.s.includes(q) || L(m,"n").toLowerCase().includes(q)));
@@ -595,7 +682,7 @@ function batafsil(id){
   ochiqId = id; ekran = "batafsil";
   const li = a => a && a.length ? "<ul>" + a.map(x => `<li>${esc(x)}</li>`).join("") + "</ul>" : "";
   $("oyna").innerHTML = `
-    <div style="position:relative"><div class="rasm" style="background-image:url('${m.img || "logo.jpg"}')"></div>
+    <div style="position:relative"><div class="rasm" data-zoom="${m.img || "logo.jpg"}" style="background-image:url('${m.img || "logo.jpg"}')"></div>
       <button class="yopish" data-yop="1">×</button></div>
     <div class="ich">
       <h2>${esc(L(m,"n"))}</h2>
@@ -606,6 +693,8 @@ function batafsil(id){
       ${L(m,"i") ? `<div class="bolak"><h3>🏭 ${S.ishlab}</h3>${esc(L(m,"i"))}</div>` : ""}
       ${L(m,"e") ? `<div class="ogoh">⚠️ ${esc(L(m,"e"))}</div>` : ""}
       <div class="bolak" data-t="${m.id}">${tugmaHtml(m)}</div>
+      <div class="jami-qator ${jamiMatn(m) ? "kor" : ""}" id="bJami">${jamiMatn(m)}</div>
+      ${birgaHtml(m)}
     </div>`;
   ochOyna();
 }
@@ -637,6 +726,9 @@ function ozgartir(id, d){
   haptic(d > 0 ? "light" : "soft");
   saqla();
   document.querySelectorAll(`[data-t="${id}"]`).forEach(el => el.innerHTML = tugmaHtml(mahsulot(id)));
+  if (ekran === "batafsil" && ochiqId === id && $("bJami")) {
+    const j = jamiMatn(mahsulot(id)); $("bJami").innerHTML = j; $("bJami").classList.toggle("kor", !!j);
+  }
   if (ekran === "savat") savatEkran();
 }
 function yangilaTugma(){
@@ -675,6 +767,14 @@ document.addEventListener("click", e => {
     const y = document.querySelector(".sarlavha").getBoundingClientRect().top + window.scrollY - 120;
     window.scrollTo({top: Math.max(0, y), behavior: "smooth"});
     return; }
+  const sl = e.target.closest("[data-sl]"); if (sl) { bannerBos(+sl.dataset.sl); return; }
+  const bg = e.target.closest("[data-birga]"); if (bg) {
+    const id = bg.dataset.birga;
+    if (!savat[id]) { ozgartir(id, 1); }
+    bg.classList.add("bor"); bg.textContent = "✓ " + (TIL === "ru" ? "В корзине" : "Savatda");
+    return; }
+  const zm = e.target.closest("[data-zoom]"); if (zm) { zoomOch(zm.dataset.zoom); return; }
+  if (e.target.closest("[data-zyop]") || e.target.id === "zoom") { $("zoom").classList.remove("ochiq"); return; }
   if (e.target.closest("[data-fil]")) { filialEkran(); return; }
   const xr = e.target.closest("[data-xarita]"); if (xr) { xaritaOch(+xr.dataset.xarita); return; }
   const lk = e.target.closest("[data-link]"); if (lk) { havolaOch(lk.dataset.link); return; }
@@ -718,7 +818,7 @@ fetch("data.json?v=" + Date.now()).then(r => r.json()).then(d => {
   D = d;
   D.mahsulotlar.sort((a, b) => a.b - b.b || (a.g || "").localeCompare(b.g || "") || a.n.localeCompare(b.n));
   for (const id in savat) if (!mahsulot(id)) delete savat[id];
-  chiplar(); muammoChiplar(); royxat(); yangilaTugma();
+  slayderQur(); chiplar(); muammoChiplar(); royxat(); yangilaTugma();
   const boshlang = par.get("b"); if (boshlang !== null) { bolim = +boshlang; chiplar(); royxat(); }
 }).catch(() => { $("tor").innerHTML = `<div class="bosh-yoq" style="grid-column:1/-1">⚠️ Internet?</div>`; });
 </script>
